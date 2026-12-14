@@ -1,0 +1,52 @@
+name: Post next reel
+
+on:
+  schedule:
+    # India time = UTC + 5:30  →  05:00, 10:00, 15:00, 20:00 IST
+    - cron: "30 23 * * *"   # 05:00 IST (23:30 UTC the day before)
+    - cron: "30 4 * * *"
+    - cron: "30 9 * * *"
+    - cron: "30 14 * * *"
+  workflow_dispatch: {}   # "Run workflow" button (also works from the GitHub phone app)
+
+concurrency:
+  group: post-reel        # never post two at the same time
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  id-token: write         # lets GitHub prove who it is to Google (no key file needed)
+
+jobs:
+  post:
+    # runs only after you set the repository variables (see docs/SETUP.md)
+    if: vars.GCP_WIF_PROVIDER != ''
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: cloud-poster
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Sign in to Google (keyless)
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install tools
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
+          pip install -q -r requirements.txt
+
+      - name: Post the next reel from Google Drive
+        env:
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          GDRIVE_FOLDER_ID: ${{ secrets.GDRIVE_FOLDER_ID }}
+        run: python post.py
