@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reel Downloader</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b0c10; --panel:#13151b; --panel2:#181b23; --line:#232733; --line2:#2d3240;
+  --text:#eef0f5; --muted:#8a91a3; --dim:#5d6476;
+  --g1:#f58529; --g2:#dd2a7b; --g3:#8134af; --grad:linear-gradient(135deg,var(--g1),var(--g2) 50%,var(--g3));
+  --ok:#2fd18b; --warn:#f5b13d; --err:#ff5d6c; --blue:#5aa2ff; --r:14px; --shadow:0 10px 30px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font:14px/1.55 Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+body{background:radial-gradient(1200px 500px at 85% -10%,rgba(221,42,123,.10),transparent 60%),radial-gradient(900px 400px at -10% 0%,rgba(129,52,175,.10),transparent 60%),var(--bg)}
+a{color:var(--blue);text-decoration:none} a:hover{text-decoration:underline}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+.wrap{max-width:1240px;margin:0 auto;padding:22px 22px 80px}
+
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.brand{display:flex;align-items:center;gap:12px;margin-right:auto}
+.logo{width:42px;height:42px;border-radius:12px;background:var(--grad);display:grid;place-items:center;box-shadow:0 6px 20px rgba(221,42,123,.35)}
+.logo svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2.4}
+.brand h1{font-size:19px;margin:0;font-weight:800;letter-spacing:-.2px}
+.brand .h{color:var(--muted);font-size:13px}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:38px;padding:0 16px;border-radius:10px;font-weight:600;background:var(--panel2);border:1px solid var(--line2);transition:.15s;white-space:nowrap;text-decoration:none!important;color:var(--text)}
+.btn:hover{border-color:#3a4052;background:#1d212b}
+.btn.primary{background:var(--grad);border:0;color:#fff;box-shadow:0 6px 18px rgba(221,42,123,.25)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.sm{height:30px;padding:0 11px;font-size:12.5px;border-radius:8px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2.2}
+
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:18px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px}
+.stat .k{color:var(--muted);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.6px}
+.stat .v{font-size:26px;font-weight:800;margin-top:6px;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+.stat .s{color:var(--muted);font-size:12.5px;margin-top:2px}
+.stat.hero{background:linear-gradient(135deg,rgba(245,133,41,.16),rgba(221,42,123,.14) 55%,rgba(129,52,175,.16)),var(--panel);border-color:rgba(221,42,123,.3)}
+
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:18px;align-items:start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:20px}
+.card h2{font-size:16px;margin:0 0 4px;font-weight:700}
+.card .sub{color:var(--muted);font-size:13px;margin:0 0 16px}
+
+textarea{width:100%;min-height:220px;background:var(--bg);border:1px solid var(--line2);border-radius:12px;padding:14px;color:var(--text);font:13px/1.6 "JetBrains Mono",ui-monospace,monospace;outline:none;resize:vertical}
+textarea:focus{border-color:var(--g2)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.lc{color:var(--muted);font-size:12.5px;margin-left:auto}
+.kinds{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
+.kind{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:12.5px;color:var(--muted)}
+.kind b{display:block;color:var(--text);font-size:13px;margin-bottom:2px}
+.msg{margin-top:12px;font-size:13px;color:var(--muted);white-space:pre-wrap}
+
+/* guide */
+.steps{counter-reset:s;display:flex;flex-direction:column;gap:14px;margin:0;padding:0;list-style:none}
+.steps>li{counter-increment:s;display:grid;grid-template-columns:30px 1fr;gap:12px}
+.steps>li::before{content:counter(s);width:30px;height:30px;border-radius:50%;background:var(--grad);color:#fff;font-weight:800;display:grid;place-items:center;font-size:13px}
+.steps b{color:var(--text)}
+.steps p{margin:3px 0 0;color:var(--muted);font-size:13px}
+kbd{font:600 11.5px Inter;background:var(--panel2);border:1px solid var(--line2);border-bottom-width:2px;border-radius:6px;padding:1px 6px;color:var(--text)}
+.code{font-variant-ligatures:none;font-feature-settings:"calt" 0,"liga" 0;position:relative;margin-top:8px;background:#07080b;border:1px solid var(--line2);border-radius:10px;padding:12px 90px 12px 12px;font:12px/1.55 Menlo,Monaco,ui-monospace,monospace;color:#cfd6ff;word-break:break-all;max-height:120px;overflow:auto}
+.code.one{max-height:none}
+.code button{position:absolute;top:8px;right:8px}
+.copied{background:rgba(47,209,139,.15)!important;border-color:rgba(47,209,139,.4)!important;color:var(--ok)!important}
+.note{margin-top:16px;padding:12px 14px;border-radius:10px;background:rgba(90,162,255,.07);border:1px solid rgba(90,162,255,.25);font-size:13px;color:#c9d8f2}
+details{margin-top:12px;border-top:1px solid var(--line);padding-top:12px}
+summary{cursor:pointer;font-weight:600;color:var(--text);list-style:none}
+summary::before{content:"▸ ";color:var(--muted)} details[open] summary::before{content:"▾ "}
+.trouble{width:100%;border-collapse:collapse;margin-top:10px;font-size:12.5px}
+.trouble td{padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:top;color:var(--muted)}
+.trouble td:first-child{color:var(--text);width:42%}
+
+/* jobs */
+.jobs-head{display:flex;align-items:center;gap:12px;margin:28px 0 12px;flex-wrap:wrap}
+.jobs-head h2{margin:0;font-size:16px}
+.chip{font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--panel2);border:1px solid var(--line2);color:var(--muted)}
+.chip.ok{color:var(--ok);border-color:rgba(47,209,139,.35)} .chip.run{color:var(--warn);border-color:rgba(245,177,61,.35)} .chip.err{color:var(--err);border-color:rgba(255,93,108,.35)}
+.bar{height:6px;border-radius:999px;background:var(--panel2);overflow:hidden;flex:1;min-width:120px}
+.bar i{display:block;height:100%;background:var(--grad);width:0;transition:width .4s}
+.list{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.job{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:12px;align-items:center;padding:11px 16px;border-bottom:1px solid var(--line)}
+.job:last-child{border-bottom:0}
+.ic{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;font-size:13px;background:var(--panel2);color:var(--muted)}
+.ic.done{background:rgba(47,209,139,.12);color:var(--ok)} .ic.error{background:rgba(255,93,108,.12);color:var(--err)} .ic.run{color:var(--warn)}
+.jl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+.jr{color:var(--muted);font-size:12.5px;max-width:420px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right}
+.jr.err{color:var(--err)} .jr.ok{color:var(--ok)}
+.spin{width:14px;height:14px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.empty{padding:34px;text-align:center;color:var(--muted)} .empty b{display:block;color:var(--text);font-size:15px;margin-bottom:4px}
+.toasts{position:fixed;bottom:20px;right:20px;display:flex;flex-direction:column;gap:8px;z-index:60}
+.toast{background:var(--panel2);border:1px solid var(--line2);border-left:3px solid var(--g2);padding:11px 14px;border-radius:10px;box-shadow:var(--shadow);font-weight:500;max-width:380px;animation:in .2s ease;white-space:pre-wrap}
+.toast.ok{border-left-color:var(--ok)} .toast.err{border-left-color:var(--err)}
+@keyframes in{from{transform:translateY(8px);opacity:0}}
+@media (max-width:1000px){.stats{grid-template-columns:repeat(2,1fr)}.stat.hero{grid-column:1/-1}.grid{grid-template-columns:1fr}}
+@media (max-width:620px){.kinds{grid-template-columns:1fr}.wrap{padding:16px 14px 60px}.job{grid-template-columns:28px 1fr}.jr{grid-column:2;text-align:left}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="brand">
+      <div class="logo"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></div>
+      <div><h1>Reel Downloader</h1><div class="h">Saves to <b>downloads/</b> as 1.mp4 + 1.txt · captions credit <b id="handle">@your.handle</b></div></div>
+    </div>
+    <button class="btn" id="openBtn"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Open downloads</button>
+    <a class="btn primary" href="http://127.0.0.1:8770" target="_blank"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></svg>Open Reel Planner</a>
+  </header>
+
+  <section class="stats">
+    <div class="stat hero"><div class="k">Next file</div><div class="v" id="sNext">—</div><div class="s">next number to be saved</div></div>
+    <div class="stat"><div class="k">In folder</div><div class="v" id="sFolder">0</div><div class="s" id="sSize">—</div></div>
+    <div class="stat"><div class="k">Downloaded ever</div><div class="v" id="sTotal">0</div><div class="s">never downloaded twice</div></div>
+    <div class="stat"><div class="k">Working now</div><div class="v" id="sRun">0</div><div class="s" id="sQueue">waiting 0</div></div>
+    <div class="stat"><div class="k">This session</div><div class="v" id="sDone">0</div><div class="s" id="sFail">0 failed</div></div>
+  </section>
+
+  <section class="grid">
+    <!-- add links -->
+    <div class="card">
+      <h2>Add links</h2>
+      <p class="sub">Paste one per line. You can mix profiles and reel links. 3 download at a time; connection errors are retried automatically.</p>
+      <textarea id="links" placeholder="https://www.instagram.com/reel/ABC123/&#10;https://www.instagram.com/reel/DEF456/&#10;some.page"></textarea>
+      <div class="row" style="margin-top:12px">
+        <button class="btn primary" id="go"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Download all</button>
+        <button class="btn" id="pasteBtn"><svg viewBox="0 0 24 24"><rect x="8" y="4" width="8" height="4" rx="1"/><path d="M8 6H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-2"/></svg>Paste</button>
+        <button class="btn sm" id="clearText">Clear</button>
+        <span class="lc" id="lineCount">0 links</span>
+      </div>
+      <div class="msg" id="msg"></div>
+      <div class="kinds">
+        <div class="kind"><b>Reel link</b>instagram.com/reel/… downloads that reel</div>
+        <div class="kind"><b>Profile / username</b>latest ~12 reels (no login)</div>
+        <div class="kind"><b>All reels</b>use the steps on the right →</div>
+      </div>
+      <div class="note">Each reel is saved as the next number (<b>N.mp4</b> + <b>N.txt</b>). Other pages' names in follow / credit / ownership lines are replaced with <b id="handle2">@your.handle</b>. Already-downloaded reels are skipped automatically.</div>
+    </div>
+
+    <!-- guide -->
+    <div class="card">
+      <h2>Download ALL reels from a profile</h2>
+      <p class="sub">About 2–5 minutes per profile, in your normal Chrome, logged in to Instagram.</p>
+      <ol class="steps">
+        <li><div><b>Open the profile's Reels tab</b><p>Go to <span style="color:var(--text)">instagram.com/PROFILE_NAME/reels/</span>, press <kbd>⌘</kbd> <kbd>R</kbd> to reload, and don't scroll.</p></div></li>
+        <li><div><b>Open the Console</b><p>Press <kbd>⌘</kbd> <kbd>⌥</kbd> <kbd>J</kbd>. First time only: if Chrome warns about pasting, type <span style="color:var(--text)">allow pasting</span> and press <kbd>Enter</kbd>.</p></div></li>
+        <li><div><b>Copy this code, paste it in the Console, press Enter</b><p>The page scrolls to the end by itself and counts the reels. Don't touch the page until it says <b>DONE</b>.</p>
+          <div class="code" id="code1">(async()=>{const L=new Set();const g=()=>document.querySelectorAll('a[href*="/reel/"]').forEach(a=>{const c=a.href.split('/reel/')[1].split(/[/?#]/)[0];if(c)L.add('https://www.instagram.com/reel/'+c+'/')});let stuck=0,lastH=0,lastN=0;while(stuck<6){g();scrollBy(0,innerHeight*0.7);await new Promise(r=>setTimeout(r,1200));const atEnd=innerHeight+scrollY>=document.body.scrollHeight-5;if(atEnd&&document.body.scrollHeight===lastH&&L.size===lastN)stuck++;else stuck=0;lastH=document.body.scrollHeight;lastN=L.size;console.log(L.size+' reels found...')}g();window.reelLinks=[...L].join('\n');console.log('DONE: '+L.size+' reels. Now type:  copy(reelLinks)')})();<button class="btn sm" data-copy="code1">Copy code</button></div></div></li>
+        <li><div><b>Copy the links</b><p>When it says DONE, type this in the Console and press Enter. It shows <i>undefined</i>, which is normal: the links are now copied.</p>
+          <div class="code one" id="code2">copy(reelLinks)<button class="btn sm" data-copy="code2">Copy</button></div></div></li>
+        <li><div><b>Paste here and download</b><p>Come back to this page, click <b>Paste</b> (or click the box and press <kbd>⌘</kbd> <kbd>V</kbd>), then <b>Download all</b>.</p></div></li>
+      </ol>
+      <details>
+        <summary>Problems?</summary>
+        <table class="trouble">
+          <tr><td>Count is much lower than expected</td><td>Reload the profile page and run step 3 again without scrolling first.</td></tr>
+          <tr><td>"copy is not defined"</td><td>Use the code above, then type <b>copy(reelLinks)</b> as its own command.</td></tr>
+          <tr><td>Want to see the links</td><td>Type <b>reelLinks</b> in the Console and press Enter.</td></tr>
+          <tr><td>Some downloads fail</td><td>Paste the same links again later. Done ones are skipped, so only failed ones retry.</td></tr>
+          <tr><td>Instagram says "Try again later"</td><td>Stop for a few hours; too much was loaded too fast.</td></tr>
+        </table>
+      </details>
+    </div>
+  </section>
+
+  <div class="jobs-head">
+    <h2>Downloads</h2>
+    <span class="chip ok" id="cDone">0 done</span><span class="chip run" id="cRun">0 working</span><span class="chip" id="cWait">0 waiting</span><span class="chip err" id="cErr">0 failed</span>
+    <div class="bar"><i id="bar"></i></div>
+    <button class="btn sm" id="retryFailed">Retry failed</button>
+    <button class="btn sm" id="clear">Clear finished</button>
+  </div>
+  <div class="list" id="jobs"></div>
+</div>
+<div class="toasts" id="toasts"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const api = (u, b) => fetch(u, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(b||{})}).then(r=>r.json());
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function toast(m,k=""){ const t=document.createElement("div"); t.className="toast "+k; t.textContent=m; $("toasts").appendChild(t); setTimeout(()=>t.remove(),4500); }
+
+// copy buttons (copy only the code text, not the button label)
+document.querySelectorAll("[data-copy]").forEach(b => b.onclick = async () => {
+  const box = $(b.dataset.copy); const text = [...box.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join("").trim();
+  try { await navigator.clipboard.writeText(text); } catch(e) { const ta=document.createElement("textarea"); ta.value=text; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); }
+  const old=b.textContent; b.textContent="Copied ✓"; b.classList.add("copied"); setTimeout(()=>{b.textContent=old;b.classList.remove("copied")},1600);
+});
+
+function countLines(){ const n=$("links").value.split("\n").map(s=>s.trim()).filter(Boolean).length; $("lineCount").textContent = n + (n===1?" link":" links"); }
+$("links").oninput = countLines;
+$("clearText").onclick = () => { $("links").value=""; countLines(); };
+$("pasteBtn").onclick = async () => { try { const t=await navigator.clipboard.readText(); $("links").value = ($("links").value.trim()? $("links").value.trim()+"\n" : "") + t.trim(); countLines(); toast("Pasted from clipboard"); } catch(e){ toast("Click the box and press ⌘V instead","err"); $("links").focus(); } };
+
+$("go").onclick = async () => {
+  const links=$("links").value; if(!links.trim()) return toast("Paste some links first","err");
+  $("go").disabled=true;
+  try{
+    const r = await api("/api/download",{links});
+    const parts=[]; if(r.queued) parts.push(`${r.queued} reel(s) downloading`); if(r.profiles) parts.push(`${r.profiles} profile(s) being read`); if(r.skipped) parts.push(`${r.skipped} already downloaded (skipped)`);
+    $("msg").textContent = (parts.join(" · ") || "Nothing new to download.") + (r.rejected.length? `\nNot understood: ${r.rejected.join(", ")}`:"");
+    toast(parts.join("\n") || "Nothing new to download", r.queued||r.profiles ? "ok" : "");
+    if(r.queued||r.profiles){ $("links").value=""; countLines(); }
+    refresh();
+  } finally { $("go").disabled=false; }
+};
+$("openBtn").onclick = () => api("/api/open");
+$("clear").onclick = () => api("/api/clear").then(refresh);
+$("retryFailed").onclick = async () => { const r = await api("/api/retry-failed"); toast(r.retried ? `Retrying ${r.retried} failed reel(s)` : "No failed reels to retry", r.retried ? "ok" : ""); lastJobs=""; refresh(); };
+
+async function stats(){
+  const s = await fetch("/api/stats").then(r=>r.json()).catch(()=>null); if(!s) return;
+  $("sNext").textContent = s.next_number + ".mp4"; $("sFolder").textContent = s.in_folder; $("sSize").textContent = s.size_mb + " MB";
+  $("sTotal").textContent = s.total; $("handle").textContent = $("handle2").textContent = "@" + s.handle;
+}
+let lastJobs="";
+async function refresh(){
+  const txt = await fetch("/api/jobs").then(r=>r.text()).catch(()=>null); if(!txt) return;
+  if(txt===lastJobs) return; lastJobs=txt; const j=JSON.parse(txt);
+  const c=s=>j.filter(x=>x.status===s||x.status.startsWith(s)).length;
+  const done=c("done"), err=c("error"), run=c("downloading")+c("reading"), wait=c("queued");
+  $("retryFailed").style.display = err ? "" : "none";
+  $("cDone").textContent=`${done} done`; $("cRun").textContent=`${run} working`; $("cWait").textContent=`${wait} waiting`; $("cErr").textContent=`${err} failed`;
+  $("sRun").textContent=run; $("sQueue").textContent=`waiting ${wait}`; $("sDone").textContent=done; $("sFail").textContent=`${err} failed`;
+  $("bar").style.width = j.length ? Math.round((done+err)/j.length*100)+"%" : "0";
+  $("jobs").innerHTML = j.length ? j.map(x=>{
+    const st=x.status, isRun=st==="downloading"||st.startsWith("reading");
+    const ic = st==="done" ? `<div class="ic done">✓</div>` : st==="error" ? `<div class="ic error">!</div>` : isRun ? `<div class="ic run"><span class="spin"></span></div>` : `<div class="ic">…</div>`;
+    const res = st==="error" ? `<div class="jr err" title="${esc(x.result)}">${esc(x.result)}</div>` : st==="done" ? `<div class="jr ok">${esc(x.result)}</div>` : `<div class="jr">${esc(st)}</div>`;
+    return `<div class="job">${ic}<div class="jl"><a href="${esc(x.link)}" target="_blank">${esc(x.link.replace("https://www.instagram.com",""))}</a></div>${res}</div>`;
+  }).join("") : `<div class="empty"><b>No downloads yet</b>Paste links above and click Download all.</div>`;
+  if(done) stats();
+}
+stats(); refresh(); setInterval(refresh,1500); setInterval(stats,10000);
+</script>
+</body>
+</html>
