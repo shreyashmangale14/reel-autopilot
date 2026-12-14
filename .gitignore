@@ -1,0 +1,20 @@
+# your settings and secrets
+config.sh
+.env
+**/data.json
+
+# downloaded media and local state
+reel-downloader/downloads/
+reel-downloader/index.json
+reel-downloader/downloaded.json
+reel-downloader/captions_original/
+reel-planner/reels/
+reel-planner/captions_backup*/
+*.mp4
+*.mov
+
+# build output
+tools/free-space
+__pycache__/
+*.pyc
+.DS_Store
