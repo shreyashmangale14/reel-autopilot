@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reel Planner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b0c10; --panel:#13151b; --panel2:#181b23; --line:#232733; --line2:#2d3240;
+  --text:#eef0f5; --muted:#8a91a3; --dim:#5d6476;
+  --g1:#f58529; --g2:#dd2a7b; --g3:#8134af; --grad:linear-gradient(135deg,var(--g1),var(--g2) 50%,var(--g3));
+  --ok:#2fd18b; --warn:#f5b13d; --err:#ff5d6c; --blue:#5aa2ff;
+  --r:14px; --shadow:0 10px 30px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+body{background:radial-gradient(1200px 500px at 85% -10%,rgba(221,42,123,.10),transparent 60%),radial-gradient(900px 400px at -10% 0%,rgba(129,52,175,.10),transparent 60%),var(--bg)}
+a{color:var(--blue);text-decoration:none} a:hover{text-decoration:underline}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+input,textarea{font:inherit;color:var(--text)}
+.wrap{max-width:1240px;margin:0 auto;padding:22px 22px 80px}
+
+/* header */
+.top{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+.brand{display:flex;align-items:center;gap:12px;margin-right:auto}
+.logo{width:42px;height:42px;border-radius:12px;background:var(--grad);display:grid;place-items:center;box-shadow:0 6px 20px rgba(221,42,123,.35)}
+.logo svg{width:20px;height:20px;fill:#fff}
+.brand h1{font-size:19px;margin:0;font-weight:800;letter-spacing:-.2px}
+.brand .h{color:var(--muted);font-size:13px}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border-radius:999px;background:var(--panel);border:1px solid var(--line);font-weight:600;font-size:13px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--dim)} .dot.on{background:var(--ok);box-shadow:0 0 0 4px rgba(47,209,139,.15)} .dot.warn{background:var(--warn)}
+.switch{display:inline-flex;align-items:center;gap:10px;padding:6px 12px 6px 6px;border-radius:999px;background:var(--panel);border:1px solid var(--line);font-weight:600;font-size:13px;cursor:pointer;user-select:none}
+.switch .t{width:38px;height:22px;border-radius:999px;background:var(--line2);position:relative;transition:.2s}
+.switch .t::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.2s}
+.switch.on .t{background:var(--ok)} .switch.on .t::after{left:19px}
+.iconbtn{width:38px;height:38px;border-radius:10px;background:var(--panel);border:1px solid var(--line);display:grid;place-items:center}
+.iconbtn:hover{border-color:var(--line2);background:var(--panel2)}
+.iconbtn svg{width:18px;height:18px;stroke:var(--text);fill:none;stroke-width:2}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:38px;padding:0 16px;border-radius:10px;font-weight:600;background:var(--panel2);border:1px solid var(--line2);transition:.15s;white-space:nowrap}
+.btn:hover{border-color:#3a4052;background:#1d212b}
+.btn.primary{background:var(--grad);border:0;color:#fff;box-shadow:0 6px 18px rgba(221,42,123,.25)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.ok{background:rgba(47,209,139,.12);border-color:rgba(47,209,139,.35);color:var(--ok)}
+.btn.danger{color:var(--err)} .btn.danger:hover{background:rgba(255,93,108,.08);border-color:rgba(255,93,108,.35)}
+.btn.sm{height:30px;padding:0 11px;font-size:12.5px;border-radius:8px}
+.btn:disabled{opacity:.45;cursor:not-allowed;filter:none}
+.btn svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2.2}
+
+/* banner */
+.banner{display:none;align-items:center;gap:12px;padding:12px 16px;border-radius:12px;margin-bottom:18px;background:rgba(245,177,61,.08);border:1px solid rgba(245,177,61,.3);font-weight:500}
+.banner.show{display:flex} .banner.ok{background:rgba(47,209,139,.08);border-color:rgba(47,209,139,.3)} .banner.err{background:rgba(255,93,108,.08);border-color:rgba(255,93,108,.3)}
+.spin{width:16px;height:16px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:sp 1s linear infinite;flex:none}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+/* stats */
+.stats{display:grid;grid-template-columns:1.4fr repeat(4,1fr);gap:14px;margin-bottom:18px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;position:relative;overflow:hidden}
+.stat .k{color:var(--muted);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.6px}
+.stat .v{font-size:26px;font-weight:800;margin-top:6px;letter-spacing:-.5px}
+.stat .s{color:var(--muted);font-size:12.5px;margin-top:2px}
+.stat.hero{background:linear-gradient(135deg,rgba(245,133,41,.16),rgba(221,42,123,.14) 55%,rgba(129,52,175,.16)),var(--panel);border-color:rgba(221,42,123,.3)}
+.stat.hero .v{font-variant-numeric:tabular-nums}
+
+/* layout */
+.grid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:18px;align-items:start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.card h2{font-size:15px;margin:0 0 4px;font-weight:700}
+.card .sub{color:var(--muted);font-size:12.5px;margin:0 0 14px}
+.side{display:flex;flex-direction:column;gap:18px}
+
+/* up next */
+.next{display:grid;grid-template-columns:240px 1fr;gap:20px}
+.phone{aspect-ratio:9/16;border-radius:14px;overflow:hidden;background:#000;border:1px solid var(--line2);position:relative}
+.phone video{width:100%;height:100%;object-fit:contain;background:#000}
+.empty{display:grid;place-items:center;text-align:center;color:var(--muted);padding:40px 10px}
+.empty b{display:block;color:var(--text);font-size:15px;margin-bottom:4px}
+.meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.tag{font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;background:var(--panel2);border:1px solid var(--line2);color:var(--muted)}
+.tag.due{color:var(--warn);border-color:rgba(245,177,61,.4);background:rgba(245,177,61,.08)}
+.when{font-size:20px;font-weight:800;letter-spacing:-.3px}
+.capbox{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px 14px;white-space:pre-wrap;max-height:230px;overflow:auto;font-size:13px;color:#cfd3dd}
+.counts{display:flex;gap:14px;color:var(--muted);font-size:12px;margin:8px 0 14px}
+.counts .bad{color:var(--err)}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+
+/* schedule */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:6px 6px 6px 12px;border-radius:999px;background:var(--panel2);border:1px solid var(--line2);font-weight:700;font-variant-numeric:tabular-nums}
+.chip button{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;color:var(--muted)}
+.chip button:hover{background:var(--line2);color:var(--text)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.input{height:38px;padding:0 12px;border-radius:10px;background:var(--bg);border:1px solid var(--line2);outline:none}
+.input:focus{border-color:var(--g2)}
+.presets{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}
+.hint{color:var(--muted);font-size:12px;margin-top:10px}
+
+/* tabs + queue */
+.tabs{display:flex;gap:4px;margin:26px 0 14px;border-bottom:1px solid var(--line)}
+.tab{padding:10px 14px;font-weight:600;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px}
+.tab.on{color:var(--text);border-color:var(--g2)}
+.tab .n{font-size:11px;background:var(--panel2);border:1px solid var(--line2);padding:1px 7px;border-radius:999px;margin-left:6px;color:var(--muted)}
+.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.search{flex:1;min-width:200px;position:relative}
+.search input{width:100%;padding-left:36px}
+.search svg{position:absolute;left:12px;top:11px;width:16px;height:16px;stroke:var(--muted);fill:none;stroke-width:2}
+.qgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:14px}
+.qcard{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;position:relative;transition:.15s;cursor:grab}
+.qcard:hover{border-color:var(--line2);transform:translateY(-2px);box-shadow:var(--shadow)}
+.qcard.dragging{opacity:.4} .qcard.over{outline:2px dashed var(--g2);outline-offset:2px}
+.qthumb{aspect-ratio:9/12;background:#000;position:relative}
+.qthumb video{width:100%;height:100%;object-fit:cover;pointer-events:none}
+.qnum{position:absolute;top:8px;left:8px;background:rgba(0,0,0,.65);backdrop-filter:blur(6px);font-weight:700;font-size:12px;padding:3px 8px;border-radius:999px}
+.qid{position:absolute;top:8px;right:8px;background:rgba(0,0,0,.65);font-size:11px;padding:3px 8px;border-radius:999px;color:#cdd}
+.qbody{padding:10px 12px 12px}
+.qwhen{font-weight:700;font-size:13px}
+.qcap{color:var(--muted);font-size:12px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:34px;margin-top:3px}
+.qact{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.85),rgba(0,0,0,.2) 60%,transparent);display:flex;flex-direction:column;justify-content:flex-end;gap:6px;padding:10px;opacity:0;transition:.15s}
+.qthumb:hover .qact{opacity:1}
+.qact .btn{background:rgba(20,22,30,.85);backdrop-filter:blur(6px)}
+.qact .btn.primary{background:var(--grad)}
+
+/* history */
+.hist{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.hrow{display:grid;grid-template-columns:28px 1fr auto;gap:12px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}
+.hrow:last-child{border-bottom:0}
+.hicon{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;font-size:14px}
+.hicon.posted{background:rgba(47,209,139,.12);color:var(--ok)} .hicon.failed{background:rgba(255,93,108,.12);color:var(--err)} .hicon.removed{background:var(--panel2);color:var(--muted)}
+.hmain b{font-weight:600} .hmain .e{color:var(--err);font-size:12px} .htime{color:var(--muted);font-size:12px}
+
+/* modal + toast */
+.modal{position:fixed;inset:0;background:rgba(5,6,10,.7);backdrop-filter:blur(4px);display:none;place-items:center;z-index:50;padding:16px}
+.modal.show{display:grid}
+.dialog{width:min(620px,100%);background:var(--panel);border:1px solid var(--line2);border-radius:16px;padding:22px;box-shadow:var(--shadow)}
+.dialog h3{margin:0 0 6px;font-size:17px} .dialog p{color:var(--muted);margin:0 0 16px}
+.dialog textarea{width:100%;min-height:280px;background:var(--bg);border:1px solid var(--line2);border-radius:10px;padding:12px;outline:none;resize:vertical;font-size:13px}
+.dialog .foot{display:flex;justify-content:flex-end;gap:8px;margin-top:16px;align-items:center}
+.dialog .foot .grow{margin-right:auto;color:var(--muted);font-size:12px;display:flex;gap:14px}
+.toasts{position:fixed;bottom:20px;right:20px;display:flex;flex-direction:column;gap:8px;z-index:60}
+.toast{background:var(--panel2);border:1px solid var(--line2);border-left:3px solid var(--g2);padding:11px 14px;border-radius:10px;box-shadow:var(--shadow);font-weight:500;max-width:360px;animation:in .2s ease}
+.toast.ok{border-left-color:var(--ok)} .toast.err{border-left-color:var(--err)}
+@keyframes in{from{transform:translateY(8px);opacity:0}}
+
+@media (max-width:1000px){.stats{grid-template-columns:repeat(2,1fr)}.stat.hero{grid-column:1/-1}.grid{grid-template-columns:1fr}}
+@media (max-width:620px){.next{grid-template-columns:1fr}.phone{max-width:260px;margin:0 auto}.wrap{padding:16px 14px 60px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- header -->
+  <header class="top">
+    <div class="brand">
+      <div class="logo"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></div>
+      <div><h1>Reel Planner</h1><div class="h" id="handle">@your.handle</div></div>
+    </div>
+    <span class="pill" id="conn"><span class="dot"></span><span>Checking…</span></span>
+    <label class="switch" id="autoSw" title="Post automatically at your posting times"><span class="t"></span><span>Auto-post</span></label>
+    <button class="btn sm" id="pauseBtn"></button>
+    <button class="iconbtn" id="folderBtn" title="Open reels folder"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></button>
+    <button class="iconbtn" id="settingsBtn" title="Instagram connection"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+  </header>
+
+  <div class="banner" id="banner"><span class="spin" id="bannerSpin"></span><span id="bannerText"></span></div>
+
+  <!-- stats -->
+  <section class="stats">
+    <div class="stat hero"><div class="k">Next post in</div><div class="v" id="countdown">—</div><div class="s" id="nextAt">Nothing scheduled</div></div>
+    <div class="stat"><div class="k">Planned</div><div class="v" id="sPlanned">0</div><div class="s" id="sUntil">—</div></div>
+    <div class="stat"><div class="k">Per day</div><div class="v" id="sPerDay">0</div><div class="s" id="sDays">—</div></div>
+    <div class="stat"><div class="k">Posted</div><div class="v" id="sToday">0</div><div class="s" id="sWeek">today</div></div>
+    <div class="stat"><div class="k">In downloads</div><div class="v" id="sAvail">0</div><div class="s">ready to import</div></div>
+  </section>
+
+  <section class="grid">
+    <!-- up next -->
+    <div class="card">
+      <div class="row" style="justify-content:space-between;margin-bottom:14px"><h2 style="margin:0">Up next</h2><span class="tag" id="nextTag">—</span></div>
+      <div id="nextBox"></div>
+    </div>
+
+    <!-- side -->
+    <div class="side">
+      <div class="card">
+        <h2>Schedule</h2><p class="sub">One reel goes out at each time, every day.</p>
+        <div class="chips" id="chips"></div>
+        <div class="row">
+          <input class="input" id="newTime" type="time" value="12:00" style="width:130px">
+          <button class="btn sm" id="addTime"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add time</button>
+        </div>
+        <div class="presets">
+          <span class="hint" style="margin:6px 4px 0 0">Presets:</span>
+          <button class="btn sm" data-p="19:00">1 / day</button>
+          <button class="btn sm" data-p="11:00,19:00">2 / day</button>
+          <button class="btn sm" data-p="10:00,15:00,20:00">3 / day</button>
+          <button class="btn sm" data-p="09:00,13:00,17:00,21:00">4 / day</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Import reels</h2><p class="sub" id="importSub">From reel-downloader/downloads, with their captions.</p>
+        <div class="row">
+          <input class="input" id="importN" type="number" min="1" value="21" style="width:90px">
+          <button class="btn primary" id="importBtn">Import</button>
+          <button class="btn" id="importAll">Import all</button>
+        </div>
+        <div class="hint" id="importHint"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- tabs -->
+  <nav class="tabs">
+    <button class="tab on" data-tab="queue">Queue <span class="n" id="nQueue">0</span></button>
+    <button class="tab" data-tab="history">History <span class="n" id="nHist">0</span></button>
+  </nav>
+
+  <section id="tabQueue">
+    <div class="toolbar">
+      <div class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input class="input" id="q" placeholder="Search captions…"></div>
+      <button class="btn sm" id="shuffleBtn"><svg viewBox="0 0 24 24"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>Shuffle</button>
+      <span class="hint" style="margin:0">Drag cards to reorder</span>
+    </div>
+    <div class="qgrid" id="queue"></div>
+  </section>
+
+  <section id="tabHistory" style="display:none"><div class="hist" id="history"></div></section>
+</div>
+
+<!-- caption editor -->
+<div class="modal" id="capModal"><div class="dialog">
+  <h3>Edit caption · reel <span id="capId"></span></h3><p>This text is posted with the reel.</p>
+  <textarea id="capText"></textarea>
+  <div class="foot"><span class="grow" id="capCount"></span><button class="btn" data-close>Cancel</button><button class="btn primary" id="capSave">Save caption</button></div>
+</div></div>
+
+<!-- confirm -->
+<div class="modal" id="cfmModal"><div class="dialog" style="width:min(440px,100%)">
+  <h3 id="cfmTitle"></h3><p id="cfmText"></p>
+  <div class="foot"><button class="btn" data-close>Cancel</button><button class="btn primary" id="cfmOk">Confirm</button></div>
+</div></div>
+
+<!-- connection -->
+<div class="modal" id="connModal"><div class="dialog">
+  <h3>Instagram connection</h3><p id="connText"></p>
+  <div id="connForm">
+    <input class="input" id="token" type="password" placeholder="Paste access token (EAA… or IG…)" style="width:100%">
+    <div class="hint">Meta for Developers → your app → Use cases → Customize → 2. Generate access tokens → Generate token → Copy. It stays on this Mac.</div>
+  </div>
+  <div class="foot"><button class="btn danger" id="disconnectBtn">Disconnect</button><span class="grow"></span><button class="btn" data-close>Close</button><button class="btn primary" id="connectBtn">Connect</button></div>
+</div></div>
+
+<div class="toasts" id="toasts"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const api = (u, b) => fetch(u, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(b||{})})
+  .then(async r => { const j = await r.json().catch(()=>({})); if(!r.ok) throw new Error(j.error || ("Error " + r.status)); return j; });
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const J = v => esc(JSON.stringify(v));
+let S = null, lastJSON = "", tab = "queue", dragId = null;
+
+function toast(msg, kind=""){ const t=document.createElement("div"); t.className="toast "+kind; t.textContent=msg; $("toasts").appendChild(t); setTimeout(()=>t.remove(), 4200); }
+function confirmBox(title, text, okLabel="Confirm"){ return new Promise(res=>{ $("cfmTitle").textContent=title; $("cfmText").textContent=text; $("cfmOk").textContent=okLabel; open("cfmModal");
+  $("cfmOk").onclick=()=>{close("cfmModal");res(true)}; $("cfmModal").querySelector("[data-close]").onclick=()=>{close("cfmModal");res(false)}; }); }
+function open(id){ $(id).classList.add("show"); } function close(id){ $(id).classList.remove("show"); }
+document.querySelectorAll(".modal").forEach(m=>{ m.addEventListener("click", e=>{ if(e.target===m) m.classList.remove("show"); }); m.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",()=>m.classList.remove("show"))); });
+document.addEventListener("keydown", e=>{ if(e.key==="Escape") document.querySelectorAll(".modal.show").forEach(m=>m.classList.remove("show")); });
+
+function counts(c){ const n=c.length, h=(c.match(/#\w+/g)||[]).length; return `<span class="${n>2200?"bad":""}">${n} / 2200 characters</span><span class="${h>30?"bad":""}">${h} / 30 hashtags</span>`; }
+
+// ---------- render ----------
+async function load(force){
+  const txt = await fetch("/api/state").then(r=>r.text()).catch(()=>null);
+  if(!txt) return;
+  if(!force && txt===lastJSON) return;
+  lastJSON = txt; S = JSON.parse(txt);
+  renderHeader(); renderStats(); renderNext(); renderSchedule(); renderQueue(); renderHistory();
+}
+
+function renderHeader(){
+  $("handle").textContent = "@" + S.handle;
+  const c = $("conn");
+  if(S.ig){ const right = S.ig.username.toLowerCase()===S.handle; c.innerHTML = `<span class="dot ${right?"on":"warn"}"></span><span>${right?"Connected":"Other account"} · @${esc(S.ig.username)}</span>`; }
+  else c.innerHTML = `<span class="dot"></span><span>Not connected</span>`;
+  $("autoSw").classList.toggle("on", S.auto_post && !!S.ig);
+  $("pauseBtn").innerHTML = S.paused ? `<svg viewBox="0 0 24 24"><path d="M7 5v14l11-7z"/></svg>Resume` : `<svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg>Pause`;
+  const b=$("banner"), st=S.status||"";
+  b.className = "banner" + (st ? " show" : "") + (/posted ✓/.test(st)?" ok":/failed|Connect failed/i.test(st)?" err":"");
+  $("bannerSpin").style.display = S.posting ? "block" : "none";
+  $("bannerText").textContent = st;
+}
+
+function renderStats(){
+  $("sPlanned").textContent = S.queue.length;
+  $("sUntil").textContent = S.queue.length ? "until " + S.last_day : "nothing planned";
+  $("sPerDay").textContent = S.per_day;
+  $("sDays").textContent = S.queue.length ? `${S.days_left} days of posts` : "add reels to plan";
+  $("sToday").textContent = S.posted_today;
+  $("sWeek").textContent = `today · ${S.posted_week} this week · ${S.posted_total} total`;
+  $("sAvail").textContent = S.available;
+  $("nQueue").textContent = S.queue.length; $("nHist").textContent = S.history.length;
+  $("importSub").textContent = `${S.available} reels waiting in reel-downloader/downloads, with their captions.`;
+  tick();
+}
+
+function tick(){
+  if(!S) return;
+  const q=S.queue[0];
+  if(!q || !q.iso){ $("countdown").textContent="—"; $("nextAt").textContent = S.queue.length? "Add a posting time" : "Nothing scheduled"; return; }
+  if(S.paused){ $("countdown").textContent="Paused"; $("nextAt").textContent="Resume to continue posting"; return; }
+  let ms = new Date(q.iso) - new Date();
+  if(q.due || ms<=0){ $("countdown").textContent = S.posting ? "Posting…" : "Due now"; }
+  else { const h=Math.floor(ms/3.6e6), m=Math.floor(ms%3.6e6/6e4), s=Math.floor(ms%6e4/1e3);
+    $("countdown").textContent = (h? h+"h ":"") + String(m).padStart(h?2:1,"0")+"m " + String(s).padStart(2,"0")+"s"; }
+  $("nextAt").textContent = `reel ${q.id} · ${q.when}` + (S.auto_post&&S.ig ? " · auto" : " · reminder");
+}
+setInterval(tick, 1000);
+
+function renderNext(){
+  const q = S.queue[0], box = $("nextBox");
+  if(!q){ $("nextTag").textContent="Queue empty"; box.innerHTML = `<div class="empty"><div><b>No reels planned</b>Import reels from your downloads to start.</div></div>`; return; }
+  $("nextTag").className = "tag" + (q.due?" due":""); $("nextTag").textContent = q.due ? "Due now" : "Reel " + q.id;
+  const connected = !!S.ig;
+  if(box.dataset.id === q.id && box.dataset.cap === q.caption && box.dataset.c === String(connected) && box.dataset.p === String(S.posting)) return;
+  box.dataset.id=q.id; box.dataset.cap=q.caption; box.dataset.c=String(connected); box.dataset.p=String(S.posting);
+  box.innerHTML = `<div class="next">
+    <div class="phone"><video src="/media/${encodeURIComponent(q.id)}.mp4#t=1" controls muted preload="metadata"></video></div>
+    <div>
+      <div class="meta"><span class="when">${esc(q.when)}</span></div>
+      <div class="capbox">${esc(q.caption) || '<i style="color:var(--dim)">No caption</i>'}</div>
+      <div class="counts">${counts(q.caption)}</div>
+      <div class="actions">
+        ${connected ? `<button class="btn primary" onclick='postNow(${J(q.id)})' ${S.posting?"disabled":""}><svg viewBox="0 0 24 24"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg>Post now</button>`
+                    : `<button class="btn primary" onclick='manual(${J(q.id)})'>Post manually</button><button class="btn ok" onclick='markPosted(${J(q.id)})'>Mark posted</button>`}
+        <button class="btn" onclick='editCap(${J(q.id)})'><svg viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>Edit caption</button>
+        <button class="btn" onclick="skip()"><svg viewBox="0 0 24 24"><path d="m5 4 10 8-10 8zM19 5v14"/></svg>Skip</button>
+        ${connected ? `<button class="btn" onclick='manual(${J(q.id)})' title="Copy caption, show video, open Instagram">Manual</button>` : ""}
+      </div>
+    </div></div>`;
+}
+
+function chipTimes(){ return S.times.slice(); }
+function renderSchedule(){
+  $("chips").innerHTML = S.times.length ? S.times.map(t=>`<span class="chip">${t}<button title="Remove" onclick='rmTime(${J(t)})'>✕</button></span>`).join("")
+    : `<span class="hint" style="margin:0">No times yet. Add one below.</span>`;
+}
+async function setTimes(times){ try{ await api("/api/settings",{times}); toast("Schedule updated","ok"); load(true);}catch(e){toast(e.message,"err")} }
+window.rmTime = t => setTimes(chipTimes().filter(x=>x!==t));
+$("addTime").onclick = () => { const v=$("newTime").value; if(!v) return; if(S.times.includes(v)) return toast("That time is already there"); setTimes([...chipTimes(), v]); };
+document.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>setTimes(b.dataset.p.split(",")));
+
+// lazy thumbnails
+const io = new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ const v=e.target; if(!v.src) v.src=v.dataset.src; io.unobserve(v);} }), {rootMargin:"300px"});
+
+function renderQueue(){
+  const term = $("q").value.trim().toLowerCase();
+  const items = S.queue.map((q,i)=>({...q, i})).filter(q=>!term || q.caption.toLowerCase().includes(term) || q.id.includes(term));
+  const el = $("queue");
+  if(!S.queue.length){ el.innerHTML = `<div class="card empty" style="grid-column:1/-1"><div><b>Your queue is empty</b>Import reels above. They appear here in posting order.</div></div>`; return; }
+  if(!items.length){ el.innerHTML = `<div class="hint" style="grid-column:1/-1">No reels match “${esc(term)}”.</div>`; return; }
+  el.innerHTML = items.map(q=>`
+    <div class="qcard" draggable="${term?"false":"true"}" data-id="${esc(q.id)}">
+      <div class="qthumb">
+        <video data-src="/media/${encodeURIComponent(q.id)}.mp4#t=1" muted preload="metadata"></video>
+        <span class="qnum">#${q.i+1}</span><span class="qid">reel ${esc(q.id)}</span>
+        <div class="qact">
+          ${S.ig ? `<button class="btn sm primary" onclick='postNow(${J(q.id)})' ${S.posting?"disabled":""}>Post now</button>` : `<button class="btn sm primary" onclick='manual(${J(q.id)})'>Post manually</button>`}
+          <div class="row" style="gap:6px">
+            <button class="btn sm" style="flex:1" onclick='mv(${J(q.id)},"top")'>To top</button>
+            <button class="btn sm" style="flex:1" onclick='editCap(${J(q.id)})'>Edit</button>
+            <button class="btn sm danger" onclick='rm(${J(q.id)})' title="Remove">✕</button>
+          </div>
+        </div>
+      </div>
+      <div class="qbody"><div class="qwhen">${q.due?"⏰ Due now":esc(q.when)}</div><div class="qcap">${esc(q.caption)||"<i>No caption</i>"}</div></div>
+    </div>`).join("");
+  el.querySelectorAll("video[data-src]").forEach(v=>io.observe(v));
+  el.querySelectorAll(".qcard[draggable=true]").forEach(c=>{
+    c.addEventListener("dragstart",()=>{dragId=c.dataset.id;c.classList.add("dragging")});
+    c.addEventListener("dragend",()=>{c.classList.remove("dragging");el.querySelectorAll(".over").forEach(x=>x.classList.remove("over"))});
+    c.addEventListener("dragover",e=>{e.preventDefault();c.classList.add("over")});
+    c.addEventListener("dragleave",()=>c.classList.remove("over"));
+    c.addEventListener("drop",async e=>{ e.preventDefault(); c.classList.remove("over"); const to=c.dataset.id; if(!dragId||dragId===to) return;
+      const order=S.queue.map(x=>x.id); order.splice(order.indexOf(dragId),1); order.splice(order.indexOf(to),0,dragId);
+      try{ await api("/api/reorder",{order}); load(true); }catch(err){ toast(err.message,"err"); } });
+  });
+}
+$("q").oninput = () => renderQueue();
+
+function renderHistory(){
+  const h=S.history;
+  $("history").innerHTML = h.length ? h.map(x=>`<div class="hrow">
+      <div class="hicon ${x.action}">${x.action==="posted"?"✓":x.action==="failed"?"!":"–"}</div>
+      <div class="hmain"><b>Reel ${esc(x.id)}</b> · ${esc(x.action)}${x.link?` · <a href="${esc(x.link)}" target="_blank">view on Instagram ↗</a>`:""}${x.error?`<div class="e">${esc(x.error)}</div>`:""}</div>
+      <div class="htime">${esc(x.at)}</div></div>`).join("")
+    : `<div class="empty"><div><b>Nothing yet</b>Posted reels and errors show up here.</div></div>`;
+}
+
+// ---------- actions ----------
+window.postNow = async id => { if(!await confirmBox(`Post reel ${id} now?`, "It will be published to Instagram right away and then removed from the queue.", "Post now")) return;
+  try{ await api("/api/post-auto",{id}); toast("Posting started…"); load(true);}catch(e){toast(e.message,"err")} };
+window.manual = async id => { await api("/api/post-now",{id}); toast("Caption copied · video shown in Finder · Instagram opened"); };
+window.markPosted = async id => { if(!await confirmBox(`Mark reel ${id} as posted?`, "Only do this after you shared it on Instagram. The files go to the Trash.", "Mark posted")) return;
+  await api("/api/posted",{id}); toast("Marked as posted","ok"); load(true); };
+window.skip = async () => { await api("/api/skip"); toast("Moved to the end of the queue"); load(true); };
+window.mv = async (id, where) => { await api("/api/move",{id,where}); load(true); };
+window.rm = async id => { if(!await confirmBox(`Remove reel ${id}?`, "It leaves the plan and its files go to the Trash.", "Remove")) return; await api("/api/remove",{id}); toast("Removed"); load(true); };
+window.editCap = id => { const q=S.queue.find(x=>x.id===id); $("capId").textContent=id; $("capText").value=q.caption; $("capCount").innerHTML=counts(q.caption); open("capModal"); $("capText").focus(); };
+$("capText").oninput = () => $("capCount").innerHTML = counts($("capText").value);
+$("capSave").onclick = async () => { await api("/api/caption",{id:$("capId").textContent, caption:$("capText").value}); close("capModal"); toast("Caption saved","ok"); load(true); };
+
+$("autoSw").onclick = async e => { e.preventDefault(); if(!S.ig){ openConn(); return toast("Connect Instagram first"); }
+  const on=!S.auto_post; try{ await api("/api/auto",{on}); toast(on?"Auto-post on: reels post at your times":"Auto-post off: you'll get reminders", on?"ok":""); load(true);}catch(err){toast(err.message,"err")} };
+$("pauseBtn").onclick = async () => { await api("/api/settings",{paused:!S.paused}); toast(S.paused?"Resumed":"Paused: nothing posts until you resume"); load(true); };
+$("folderBtn").onclick = () => api("/api/open-folder");
+$("shuffleBtn").onclick = async () => { if(!await confirmBox("Shuffle the queue?","The posting order will be randomized.","Shuffle")) return; await api("/api/shuffle"); toast("Queue shuffled"); load(true); };
+
+$("importBtn").onclick = async () => { const r=await api("/api/import",{count:$("importN").value}); $("importHint").textContent=`Imported ${r.imported} reel(s).`; toast(`Imported ${r.imported} reel(s)`,"ok"); load(true); };
+$("importAll").onclick = async () => { if(!await confirmBox(`Import all ${S.available} reels?`,"They move from downloads into your plan, captions included.","Import all")) return;
+  const r=await api("/api/import",{count:1000}); toast(`Imported ${r.imported} reel(s)`,"ok"); load(true); };
+
+function openConn(){ const c=!!S.ig; $("connText").textContent = c ? `Connected as @${S.ig.username}. Paste a new token to replace it.` : "Paste your access token to let Reel Planner post by itself.";
+  $("disconnectBtn").style.display = c ? "" : "none"; $("token").value=""; open("connModal"); $("token").focus(); }
+$("settingsBtn").onclick = openConn; $("conn").onclick = openConn; $("conn").style.cursor="pointer";
+$("connectBtn").onclick = async () => { try{ const r=await api("/api/connect",{token:$("token").value}); close("connModal"); toast(`Connected as @${r.username}`,"ok"); load(true);}catch(e){ toast(e.message.replace(/^Could not connect: /,""),"err"); } };
+$("disconnectBtn").onclick = async () => { if(!await confirmBox("Disconnect Instagram?","Auto-post stops. You can reconnect with a token anytime.","Disconnect")) return; await api("/api/disconnect"); close("connModal"); load(true); };
+
+document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{ document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("on",x===t)); tab=t.dataset.tab;
+  $("tabQueue").style.display = tab==="queue"?"":"none"; $("tabHistory").style.display = tab==="history"?"":"none"; });
+
+load(true); setInterval(()=>load(false), S && S.posting ? 2000 : 4000);
+setInterval(()=>{ if(S && (S.posting || /…/.test(S.status||""))) load(false); }, 2000);
+</script>
+</body>
+</html>
