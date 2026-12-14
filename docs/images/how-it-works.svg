@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 560" width="1280" height="560">
+  <defs>
+    <linearGradient id="ig" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#f9a43a"/>
+      <stop offset="0.45" stop-color="#e1306c"/>
+      <stop offset="1" stop-color="#8a3ab9"/>
+    </linearGradient>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#8b8597"/>
+    </marker>
+  </defs>
+  <rect width="1280" height="560" rx="24" fill="#0f0d15"/>
+
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+    <!-- zone labels -->
+    <text x="48" y="58" fill="#8b8597" font-size="15" font-weight="700" letter-spacing="2">ON YOUR MAC</text>
+    <text x="700" y="58" fill="#8b8597" font-size="15" font-weight="700" letter-spacing="2">IN THE CLOUD (RUNS WHILE YOUR MAC IS OFF)</text>
+    <line x1="664" y1="40" x2="664" y2="520" stroke="#ffffff18" stroke-dasharray="6 8"/>
+
+    <!-- 1 downloader -->
+    <g transform="translate(48 86)">
+      <rect width="270" height="168" rx="18" fill="#191622" stroke="#ffffff1f"/>
+      <circle cx="34" cy="36" r="16" fill="url(#ig)"/><text x="34" y="42" fill="#fff" font-size="16" font-weight="800" text-anchor="middle">1</text>
+      <text x="62" y="43" fill="#fff" font-size="21" font-weight="700">Reel Downloader</text>
+      <text x="22" y="82" fill="#c9c3d6" font-size="15">Paste reel / profile links</text>
+      <text x="22" y="106" fill="#c9c3d6" font-size="15">→ 1.mp4  1.txt  1.jpg</text>
+      <text x="22" y="130" fill="#c9c3d6" font-size="15">video · caption · original cover</text>
+      <text x="22" y="152" fill="#8b8597" font-size="13">yt-dlp · Flask · ffmpeg</text>
+    </g>
+
+    <!-- 2 upload -->
+    <g transform="translate(48 300)">
+      <rect width="270" height="168" rx="18" fill="#191622" stroke="#ffffff1f"/>
+      <circle cx="34" cy="36" r="16" fill="url(#ig)"/><text x="34" y="42" fill="#fff" font-size="16" font-weight="800" text-anchor="middle">2</text>
+      <text x="62" y="43" fill="#fff" font-size="21" font-weight="700">Upload to Drive</text>
+      <text x="22" y="82" fill="#c9c3d6" font-size="15">Moves finished reels into</text>
+      <text x="22" y="106" fill="#c9c3d6" font-size="15">the Google Drive app folder,</text>
+      <text x="22" y="130" fill="#c9c3d6" font-size="15">then frees the Mac copy</text>
+      <text x="22" y="152" fill="#8b8597" font-size="13">zsh · Swift helper</text>
+    </g>
+
+    <!-- optional planner -->
+    <g transform="translate(366 192)">
+      <rect width="250" height="168" rx="18" fill="#15131c" stroke="#ffffff1f" stroke-dasharray="6 6"/>
+      <text x="22" y="40" fill="#fff" font-size="19" font-weight="700">Reel Planner</text>
+      <text x="22" y="62" fill="#8b8597" font-size="13" font-weight="700" letter-spacing="1">OPTIONAL · MAC ONLY</text>
+      <text x="22" y="96" fill="#c9c3d6" font-size="15">Local queue + schedule,</text>
+      <text x="22" y="120" fill="#c9c3d6" font-size="15">posts while the Mac is on</text>
+      <text x="22" y="150" fill="#8b8597" font-size="13">Flask · Graph API</text>
+    </g>
+
+    <!-- drive -->
+    <g transform="translate(700 86)">
+      <rect width="250" height="190" rx="18" fill="#191622" stroke="#ffffff1f"/>
+      <circle cx="34" cy="36" r="16" fill="url(#ig)"/><text x="34" y="42" fill="#fff" font-size="16" font-weight="800" text-anchor="middle">3</text>
+      <text x="62" y="43" fill="#fff" font-size="21" font-weight="700">Google Drive</text>
+      <text x="22" y="82" fill="#c9c3d6" font-size="15">The posting queue:</text>
+      <text x="22" y="106" fill="#c9c3d6" font-size="15">lowest number goes next</text>
+      <text x="22" y="138" fill="#8b8597" font-size="14" font-family="Menlo, monospace">85.mp4 85.txt 85.jpg</text>
+      <text x="22" y="160" fill="#8b8597" font-size="14" font-family="Menlo, monospace">86.mp4 86.txt 86.jpg</text>
+      <text x="22" y="180" fill="#8b8597" font-size="14" font-family="Menlo, monospace">Posted/ ← after posting</text>
+    </g>
+
+    <!-- github -->
+    <g transform="translate(700 316)">
+      <rect width="250" height="190" rx="18" fill="#191622" stroke="#ffffff1f"/>
+      <circle cx="34" cy="36" r="16" fill="url(#ig)"/><text x="34" y="42" fill="#fff" font-size="16" font-weight="800" text-anchor="middle">4</text>
+      <text x="62" y="43" fill="#fff" font-size="21" font-weight="700">GitHub Actions</text>
+      <text x="22" y="82" fill="#c9c3d6" font-size="15">Cron, 4× a day:</text>
+      <text x="22" y="106" fill="#c9c3d6" font-size="15">health check → convert →</text>
+      <text x="22" y="130" fill="#c9c3d6" font-size="15">post with original cover →</text>
+      <text x="22" y="154" fill="#c9c3d6" font-size="15">move to Posted/</text>
+      <text x="22" y="178" fill="#8b8597" font-size="13">keyless Google sign-in (WIF)</text>
+    </g>
+
+    <!-- instagram -->
+    <g transform="translate(1000 200)">
+      <rect width="232" height="190" rx="18" fill="url(#ig)"/>
+      <circle cx="34" cy="36" r="16" fill="#ffffff33"/><text x="34" y="42" fill="#fff" font-size="16" font-weight="800" text-anchor="middle">5</text>
+      <text x="62" y="43" fill="#fff" font-size="21" font-weight="700">Instagram</text>
+      <text x="22" y="86" fill="#fff" font-size="15">Reel published via the</text>
+      <text x="22" y="110" fill="#fff" font-size="15">official Graph API with</text>
+      <text x="22" y="134" fill="#fff" font-size="15">caption + original cover</text>
+      <text x="22" y="170" fill="#ffffffcc" font-size="13">05:00 · 10:00 · 15:00 · 20:00</text>
+    </g>
+
+    <!-- arrows -->
+    <g stroke="#8b8597" stroke-width="2.5" fill="none" marker-end="url(#arr)">
+      <path d="M183 254 L183 296"/>
+      <path d="M318 440 C 560 480, 640 420, 696 236"/>
+      <path d="M825 276 L825 312"/>
+      <path d="M950 410 C 975 410, 980 330, 996 318"/>
+      <path d="M318 170 C 340 170, 350 230, 362 240" stroke-dasharray="5 6"/>
+    </g>
+    <text x="840" y="300" fill="#8b8597" font-size="13">reads queue</text>
+  </g>
+</svg>

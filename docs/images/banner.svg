@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 360" width="1280" height="360">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0d0b14"/>
+      <stop offset="1" stop-color="#1a0f1f"/>
+    </linearGradient>
+    <linearGradient id="ig" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#f9a43a"/>
+      <stop offset="0.45" stop-color="#e1306c"/>
+      <stop offset="1" stop-color="#8a3ab9"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.82" cy="0.2" r="0.6">
+      <stop offset="0" stop-color="#e1306c" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#e1306c" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1280" height="360" rx="24" fill="url(#bg)"/>
+  <rect width="1280" height="360" rx="24" fill="url(#glow)"/>
+
+  <!-- logo -->
+  <g transform="translate(88 104)">
+    <rect width="120" height="120" rx="32" fill="url(#ig)"/>
+    <path d="M48 36 L88 60 L48 84 Z" fill="#fff"/>
+    <circle cx="96" cy="24" r="6" fill="#fff" opacity="0.9"/>
+  </g>
+
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+    <text x="240" y="152" fill="#fff" font-size="64" font-weight="800" letter-spacing="-1">Reel Autopilot</text>
+    <text x="242" y="200" fill="#c9c3d6" font-size="26">Download reels in bulk · queue them in Google Drive ·</text>
+    <text x="242" y="236" fill="#c9c3d6" font-size="26">auto-post to Instagram on schedule, even with your Mac off.</text>
+
+    <g font-size="17" font-weight="600">
+      <rect x="242" y="268" width="150" height="36" rx="18" fill="#ffffff14" stroke="#ffffff2a"/>
+      <text x="317" y="292" fill="#fff" text-anchor="middle">Official API</text>
+      <rect x="404" y="268" width="168" height="36" rx="18" fill="#ffffff14" stroke="#ffffff2a"/>
+      <text x="488" y="292" fill="#fff" text-anchor="middle">GitHub Actions</text>
+      <rect x="584" y="268" width="150" height="36" rx="18" fill="#ffffff14" stroke="#ffffff2a"/>
+      <text x="659" y="292" fill="#fff" text-anchor="middle">Google Drive</text>
+      <rect x="746" y="268" width="166" height="36" rx="18" fill="#ffffff14" stroke="#ffffff2a"/>
+      <text x="829" y="292" fill="#fff" text-anchor="middle">Original covers</text>
+      <rect x="924" y="268" width="112" height="36" rx="18" fill="#ffffff14" stroke="#ffffff2a"/>
+      <text x="980" y="292" fill="#fff" text-anchor="middle">$0 / month</text>
+    </g>
+  </g>
+
+  <!-- phone with reel -->
+  <g transform="translate(1086 52)">
+    <rect width="136" height="256" rx="22" fill="#000" stroke="#ffffff33" stroke-width="2"/>
+    <rect x="8" y="10" width="120" height="236" rx="15" fill="url(#ig)" opacity="0.85"/>
+    <path d="M56 104 L88 128 L56 152 Z" fill="#fff"/>
+    <rect x="20" y="206" width="70" height="7" rx="3.5" fill="#fff" opacity="0.85"/>
+    <rect x="20" y="220" width="48" height="7" rx="3.5" fill="#fff" opacity="0.6"/>
+    <circle cx="112" cy="170" r="7" fill="#fff" opacity="0.9"/>
+    <circle cx="112" cy="192" r="7" fill="#fff" opacity="0.9"/>
+    <circle cx="112" cy="214" r="7" fill="#fff" opacity="0.9"/>
+  </g>
+</svg>
